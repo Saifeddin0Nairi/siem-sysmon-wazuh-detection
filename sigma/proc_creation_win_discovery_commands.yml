@@ -1,0 +1,40 @@
+title: Host Discovery Command Executed
+id: a9dab837-9831-4840-bb1e-9017c7e73742
+author: Saif Eddin Nairi
+date: 2026-12-01
+status: experimental
+description: Building block that flags common discovery commands. In Wazuh, 5 of them in 2 minutes raise rule 100105. Twin of Wazuh rule 100104.
+references:
+  - https://attack.mitre.org/techniques/T1082/
+tags:
+  - attack.discovery
+  - attack.t1082
+  - attack.t1087.001
+  - attack.t1016
+  - attack.t1033
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    OriginalFileName:
+      - whoami.exe
+      - hostname.exe
+      - net.exe
+      - net1.exe
+      - sysinfo.exe
+      - ipconfig.exe
+      - tasklist.exe
+      - netstat.exe
+      - arp.exe
+      - route.exe
+      - quser.exe
+      - nltestrk.exe
+  filter_changes:
+    CommandLine|contains:
+      - ' /add'
+      - ' /delete'
+  condition: selection and not filter_changes
+falsepositives:
+  - Administrators and IT scripts (this is why the alert needs a burst of 5)
+level: low

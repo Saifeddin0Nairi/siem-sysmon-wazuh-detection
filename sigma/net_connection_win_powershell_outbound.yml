@@ -1,0 +1,29 @@
+title: PowerShell Outbound Network Connection
+id: 32832e91-551d-4cd4-b073-1b9d9498770e
+author: Saif Eddin Nairi
+date: 2026-12-01
+status: experimental
+description: Detects PowerShell opening an outbound connection to a non-loopback address. Twin of Wazuh rule 100110.
+references:
+  - https://attack.mitre.org/techniques/T1071/001/
+tags:
+  - attack.command-and-control
+  - attack.t1071.001
+  - attack.t1105
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+    Initiated: 'true'
+  filter_loopback:
+    DestinationIp|startswith:
+      - '127.'
+      - '::1'
+  condition: selection and not filter_loopback
+falsepositives:
+  - Admin scripts, package managers, module updates
+level: medium

@@ -1,0 +1,29 @@
+name: detection-ci
+
+# Detection-as-code: every push re-tests the Wazuh rules and re-converts the
+# Sigma twins, so a broken rule never reaches the SIEM.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-detections:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit-test the Wazuh rules (structure + 19 sample events)
+        run: python tests/test_rules.py
+
+      - name: Install Sigma tooling
+        run: pip install "sigma-cli==4.1.0" "pySigma==2.2.0" "pysigma-backend-splunk==3.0.1" "pysigma-pipeline-sysmon==3.0.0"
+
+      - name: Convert Sigma rules to Splunk SPL (portability check)
+        run: |
+          sigma convert -t splunk -p sysmon sigma/ > splunk.spl
+          cat splunk.spl

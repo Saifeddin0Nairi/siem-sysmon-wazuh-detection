@@ -1,0 +1,21 @@
+title: Registry Run Key Value Set
+id: f37715b7-611b-43f9-b1e6-9418c1f288df
+author: Saif Eddin Nairi
+date: 2026-12-01
+status: experimental
+description: Detects a value written under a Run or RunOnce key, a classic autostart persistence method. Twin of Wazuh rule 100103.
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|contains: '\Software\Microsoft\Windows\CurrentVersion\Run'
+  condition: selection
+falsepositives:
+  - Legitimate software that starts at logon (updaters, chat apps)
+level: high

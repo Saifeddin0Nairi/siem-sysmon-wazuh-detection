@@ -1,0 +1,21 @@
+title: Sysmon Configuration Changed
+id: 7b4b8b82-cf2d-4002-93fd-ddcacef802e2
+author: Saif Eddin Nairi
+date: 2026-12-01
+status: experimental
+description: Detects a Sysmon configuration change (event 16), which an attacker can use to blind monitoring. Twin of Wazuh rule 100109.
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+tags:
+  - attack.defense-evasion
+  - attack.t1562.001
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    EventID: 16
+  condition: selection
+falsepositives:
+  - Planned configuration updates by the security team
+level: medium

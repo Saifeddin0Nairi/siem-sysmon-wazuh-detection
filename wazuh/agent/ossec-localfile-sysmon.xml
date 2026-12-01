@@ -1,0 +1,10 @@
+<!--
+  Add inside <ossec_config> of the Windows agent:
+  C:\Program Files (x86)\ossec-agent\ossec.conf
+  (scripts/01-setup-endpoint.ps1 does this automatically), then restart the agent:
+  Restart-Service WazuhSvc
+-->
+<localfile>
+  <location>Microsoft-Windows-Sysmon/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>

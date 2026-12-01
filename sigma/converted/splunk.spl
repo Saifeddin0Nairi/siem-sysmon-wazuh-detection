@@ -1,0 +1,19 @@
+(OriginalFileName IN ("net.exe", "net1.exe")) CommandLine="* user *" CommandLine="* /add*"
+
+(OriginalFileName IN ("PowerShell.EXE", "pwsh.dll")) (CommandLine IN ("*Net.WebClient*", "*DownloadString*", "*DownloadFile*", "*Invoke-WebRequest*", "*iwr *", "*Invoke-RestMethod*", "*irm *", "*Start-BitsTransfer*"))
+
+TargetObject="*\\Software\\Microsoft\\Windows\\CurrentVersion\\Run*"
+
+(OriginalFileName IN ("PowerShell.EXE", "pwsh.dll")) (CommandLine IN ("* -e *", "* -en *", "* -enc *", "* -enco*", "* -encodedcommand *"))
+
+(OriginalFileName IN ("whoami.exe", "hostname.exe", "net.exe", "net1.exe", "sysinfo.exe", "ipconfig.exe", "tasklist.exe", "netstat.exe", "arp.exe", "route.exe", "quser.exe", "nltestrk.exe")) NOT (CommandLine IN ("* /add*", "* /delete*"))
+
+OriginalFileName="schtasks.exe" CommandLine="* /create *"
+
+(OriginalFileName IN ("net.exe", "net1.exe")) CommandLine="* localgroup *" CommandLine="* /add*" (CommandLine IN ("*administrators*", "*administrateurs*"))
+
+OriginalFileName="CertUtil.exe" (CommandLine IN ("* -encode *", "* /encode *", "* -decode *", "* /decode *", "* -decodehex *", "* /decodehex *", "* -urlcache *", "* /urlcache *", "* -verifyctl *", "* /verifyctl *"))
+
+EventID=16
+
+(Image IN ("*\\powershell.exe", "*\\pwsh.exe")) Initiated="true" NOT (DestinationIp IN ("127.*", "::1*"))

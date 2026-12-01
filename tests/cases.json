@@ -1,0 +1,123 @@
+[
+  {
+    "name": "Encoded PowerShell command",
+    "expected": "100100",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "PowerShell.EXE", "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "commandLine": "\"powershell.exe\" -NoProfile -WindowStyle Hidden -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAFMASQBFAE0AIgA="}}}
+  },
+  {
+    "name": "Encoded PowerShell command, short flag, renamed binary",
+    "expected": "100100",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "PowerShell.EXE", "image": "C:\\Users\\Public\\update.exe",
+        "commandLine": "update.exe -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA"}}}
+  },
+  {
+    "name": "PowerShell download cradle",
+    "expected": "100101",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "PowerShell.EXE", "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "commandLine": "\"powershell.exe\" -NoProfile -Command \"(New-Object Net.WebClient).DownloadString('https://example.com') | Out-Null\""}}}
+  },
+  {
+    "name": "Scheduled task created",
+    "expected": "100102",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "schtasks.exe", "image": "C:\\Windows\\System32\\schtasks.exe",
+        "commandLine": "\"C:\\Windows\\system32\\schtasks.exe\" /create /tn SIEMLab-Persistence-Test /tr \"cmd.exe /c echo siem-lab\" /sc once /st 23:59 /f"}}}
+  },
+  {
+    "name": "Registry Run key value set (escaped backslashes, as Wazuh stores them)",
+    "expected": "100103",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "13"},
+      "eventdata": {"image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "targetObject": "HKU\\\\S-1-5-21-1111-2222-3333-1001\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\SIEMLabTest",
+        "details": "C:\\\\Windows\\\\System32\\\\notepad.exe"}}}
+  },
+  {
+    "name": "Discovery command",
+    "expected": "100104",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "whoami.exe", "image": "C:\\Windows\\System32\\whoami.exe", "commandLine": "\"C:\\Windows\\system32\\whoami.exe\" /all"}}}
+  },
+  {
+    "name": "systeminfo (OriginalFileName sysinfo.exe)",
+    "expected": "100104",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "sysinfo.exe", "image": "C:\\Windows\\System32\\systeminfo.exe", "commandLine": "systeminfo.exe"}}}
+  },
+  {
+    "name": "Local account created (net.exe)",
+    "expected": "100106",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "net.exe", "image": "C:\\Windows\\System32\\net.exe", "commandLine": "\"C:\\Windows\\system32\\net.exe\" user siemlab_tmp S1emLab!12345 /add"}}}
+  },
+  {
+    "name": "Local account created (net1.exe child)",
+    "expected": "100106",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "net1.exe", "image": "C:\\Windows\\System32\\net1.exe", "commandLine": "C:\\Windows\\system32\\net1  user siemlab_tmp S1emLab!12345 /add"}}}
+  },
+  {
+    "name": "Added to Administrators (English Windows)",
+    "expected": "100107",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "net.exe", "image": "C:\\Windows\\System32\\net.exe", "commandLine": "\"C:\\Windows\\system32\\net.exe\" localgroup Administrators siemlab_tmp /add"}}}
+  },
+  {
+    "name": "Added to Administrateurs (French Windows)",
+    "expected": "100107",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "net.exe", "image": "C:\\Windows\\System32\\net.exe", "commandLine": "net.exe localgroup \"Administrateurs\" siemlab_tmp /add"}}}
+  },
+  {
+    "name": "Certutil decode",
+    "expected": "100108",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "CertUtil.exe", "image": "C:\\Windows\\System32\\certutil.exe", "commandLine": "\"C:\\Windows\\system32\\certutil.exe\" -f -decode C:\\Temp\\siemlab.txt.b64 C:\\Temp\\siemlab.txt.dec"}}}
+  },
+  {
+    "name": "Sysmon configuration changed",
+    "expected": "100109",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "16"},
+      "eventdata": {"configuration": "C:\\Lab\\sysmon\\sysmonconfig-lab.xml", "configurationFileHash": "SHA256=AB12"}}}
+  },
+  {
+    "name": "PowerShell outbound connection",
+    "expected": "100110",
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "3"},
+      "eventdata": {"image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "destinationIp": "93.184.215.14",
+        "destinationPort": "443", "destinationHostname": "example.com"}}}
+  },
+  {
+    "name": "NEGATIVE: normal PowerShell start",
+    "expected": null,
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "PowerShell.EXE", "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "commandLine": "powershell.exe -ExecutionPolicy Bypass -File C:\\Scripts\\backup.ps1"}}}
+  },
+  {
+    "name": "NEGATIVE: schtasks query is not a creation",
+    "expected": null,
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "schtasks.exe", "image": "C:\\Windows\\System32\\schtasks.exe", "commandLine": "schtasks.exe /query /fo LIST"}}}
+  },
+  {
+    "name": "NEGATIVE: PowerShell to localhost",
+    "expected": null,
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "3"},
+      "eventdata": {"image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "destinationIp": "127.0.0.1", "destinationPort": "8080"}}}
+  },
+  {
+    "name": "NEGATIVE: other registry key",
+    "expected": null,
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "13"},
+      "eventdata": {"targetObject": "HKU\\\\S-1-5-21-1\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\Advanced\\\\HideFileExt", "details": "DWORD (0x00000000)"}}}
+  },
+  {
+    "name": "NEGATIVE: certutil hash check",
+    "expected": null,
+    "event": {"win": {"system": {"channel": "Microsoft-Windows-Sysmon/Operational", "eventID": "1"},
+      "eventdata": {"originalFileName": "CertUtil.exe", "image": "C:\\Windows\\System32\\certutil.exe", "commandLine": "certutil.exe -hashfile C:\\Temp\\file.iso SHA256"}}}
+  }
+]

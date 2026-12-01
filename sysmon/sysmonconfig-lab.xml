@@ -1,0 +1,111 @@
+<!--
+  Sysmon lab configuration - SIEM mini-project, Subject 5
+  Goal: keep only the telemetry the detections need, so the laptop and the
+  Wazuh VM stay fast. Each event type is either fully on, filtered, or off.
+
+  Event types ON        : 1 ProcessCreate (noisy apps excluded), 3 NetworkConnect
+                          (script/LOLBin processes only), 6 DriverLoad, 8 CreateRemoteThread,
+                          11 FileCreate (Startup folder + Tasks folder), 12/13/14 Registry
+                          (autorun keys only), 19-21 WMI persistence, 25 ProcessTampering
+  Always logged by Sysmon: 4 service state change, 16 configuration change
+  Event types OFF       : 2, 5, 7, 9, 10, 15, 17, 18, 22, 23, 24 (high volume, not needed here)
+
+  Install : Sysmon64.exe -accepteula -i sysmonconfig-lab.xml
+  Update  : Sysmon64.exe -c sysmonconfig-lab.xml
+-->
+<Sysmon schemaversion="4.50">
+  <HashAlgorithms>SHA256,IMPHASH</HashAlgorithms>
+  <EventFiltering>
+
+    <!-- Event 1: process creation. Log everything except known noisy, trusted programs. -->
+    <RuleGroup name="ProcessCreate" groupRelation="or">
+      <ProcessCreate onmatch="exclude">
+        <Image condition="end with">\conhost.exe</Image>
+        <Image condition="begin with">C:\Program Files (x86)\ossec-agent\</Image>
+        <Image condition="begin with">C:\Program Files\Oracle\VirtualBox\</Image>
+        <Image condition="end with">\brave.exe</Image>
+        <Image condition="end with">\chrome.exe</Image>
+        <Image condition="end with">\msedge.exe</Image>
+        <Image condition="end with">\msedgewebview2.exe</Image>
+        <Image condition="end with">\firefox.exe</Image>
+        <Image condition="end with">\backgroundTaskHost.exe</Image>
+        <Image condition="end with">\RuntimeBroker.exe</Image>
+        <Image condition="end with">\SearchProtocolHost.exe</Image>
+        <Image condition="end with">\SearchFilterHost.exe</Image>
+        <Image condition="end with">\MsMpEng.exe</Image>
+        <Image condition="end with">\MpCmdRun.exe</Image>
+        <Image condition="end with">\NisSrv.exe</Image>
+        <Image condition="end with">\taskhostw.exe</Image>
+      </ProcessCreate>
+    </RuleGroup>
+
+    <!-- Event 3: network connections, only from processes attackers like to abuse. -->
+    <RuleGroup name="NetworkConnect" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <Image condition="end with">\powershell.exe</Image>
+        <Image condition="end with">\pwsh.exe</Image>
+        <Image condition="end with">\cmd.exe</Image>
+        <Image condition="end with">\certutil.exe</Image>
+        <Image condition="end with">\bitsadmin.exe</Image>
+        <Image condition="end with">\mshta.exe</Image>
+        <Image condition="end with">\rundll32.exe</Image>
+        <Image condition="end with">\regsvr32.exe</Image>
+        <Image condition="end with">\wscript.exe</Image>
+        <Image condition="end with">\cscript.exe</Image>
+      </NetworkConnect>
+    </RuleGroup>
+
+    <!-- Event 6: driver loads (rare, high value). -->
+    <RuleGroup name="DriverLoad" groupRelation="or">
+      <DriverLoad onmatch="exclude" />
+    </RuleGroup>
+
+    <!-- Event 8: remote thread creation (process injection, rare). -->
+    <RuleGroup name="CreateRemoteThread" groupRelation="or">
+      <CreateRemoteThread onmatch="exclude" />
+    </RuleGroup>
+
+    <!-- Event 11: file creation in persistence locations only. -->
+    <RuleGroup name="FileCreate" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="contains">\Start Menu\Programs\Startup\</TargetFilename>
+        <TargetFilename condition="begin with">C:\Windows\System32\Tasks\</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+
+    <!-- Events 12/13/14: registry, autorun keys only. -->
+    <RuleGroup name="Registry" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+        <TargetObject condition="contains">\Policies\Explorer\Run</TargetObject>
+        <TargetObject condition="contains">\Winlogon\Shell</TargetObject>
+        <TargetObject condition="contains">\Winlogon\Userinit</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+
+    <!-- Events 19-21: WMI event subscriptions (persistence, rare). -->
+    <RuleGroup name="WmiEvent" groupRelation="or">
+      <WmiEvent onmatch="exclude" />
+    </RuleGroup>
+
+    <!-- Event 25: process tampering (hollowing / herpaderping, rare). -->
+    <RuleGroup name="ProcessTampering" groupRelation="or">
+      <ProcessTampering onmatch="exclude" />
+    </RuleGroup>
+
+    <!-- OFF: an empty include list logs nothing for that event type. -->
+    <RuleGroup name="Off" groupRelation="or">
+      <FileCreateTime onmatch="include" />
+      <ProcessTerminate onmatch="include" />
+      <ImageLoad onmatch="include" />
+      <RawAccessRead onmatch="include" />
+      <ProcessAccess onmatch="include" />
+      <FileCreateStreamHash onmatch="include" />
+      <PipeEvent onmatch="include" />
+      <DnsQuery onmatch="include" />
+      <FileDelete onmatch="include" />
+      <ClipboardChange onmatch="include" />
+    </RuleGroup>
+
+  </EventFiltering>
+</Sysmon>

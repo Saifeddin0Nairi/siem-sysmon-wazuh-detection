@@ -1,0 +1,134 @@
+{
+  "name": "SIEM mini-project - Sysmon + Wazuh coverage",
+  "versions": {
+    "attack": "17",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Techniques detected in the lab. Score 2 = custom rule written for this project, 1 = default Wazuh rule.",
+  "filters": {
+    "platforms": [
+      "Windows"
+    ]
+  },
+  "gradient": {
+    "colors": [
+      "#ffffff",
+      "#84b9f3",
+      "#0e3d7e"
+    ],
+    "minValue": 0,
+    "maxValue": 2
+  },
+  "legendItems": [
+    {
+      "label": "Custom rule (this project)",
+      "color": "#0e3d7e"
+    },
+    {
+      "label": "Default Wazuh rule",
+      "color": "#84b9f3"
+    }
+  ],
+  "showTacticRowBackground": true,
+  "tacticRowBackground": "#dddddd",
+  "techniques": [
+    {
+      "techniqueID": "T1059.001",
+      "score": 2,
+      "comment": "Rules: 100100, 100101. Encoded command + download cradle (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1027",
+      "score": 2,
+      "comment": "Rules: 100100, 100108. Encoded PowerShell, certutil encode (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1105",
+      "score": 2,
+      "comment": "Rules: 100101, 100108, 100110. Download cradle, certutil, PowerShell network (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053.005",
+      "score": 2,
+      "comment": "Rules: 100102. schtasks /create (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1547.001",
+      "score": 2,
+      "comment": "Rules: 100103. Run key value set (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1082",
+      "score": 2,
+      "comment": "Rules: 100104, 100105. Discovery burst correlation (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1087.001",
+      "score": 2,
+      "comment": "Rules: 100104, 100105. net user / net localgroup (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1016",
+      "score": 2,
+      "comment": "Rules: 100104. ipconfig, route, arp, netstat (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1033",
+      "score": 2,
+      "comment": "Rules: 100104. whoami, quser (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1136.001",
+      "score": 2,
+      "comment": "Rules: 100106 + default 4720. net user /add (custom) + Security 4720 (default)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098",
+      "score": 2,
+      "comment": "Rules: 100107 + default 4732. localgroup administrators /add (custom) + 4732 (default)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1078.003",
+      "score": 2,
+      "comment": "Rules: 100107. Local admin account (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1140",
+      "score": 2,
+      "comment": "Rules: 100108. certutil -decode (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1562.001",
+      "score": 2,
+      "comment": "Rules: 100109. Sysmon config change, event 16 (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1071.001",
+      "score": 2,
+      "comment": "Rules: 100110. PowerShell outbound connection (custom)",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1110.001",
+      "score": 1,
+      "comment": "Rules: default 4625 rules. Repeated failed logons (default Wazuh ruleset)",
+      "enabled": true
+    }
+  ]
+}
