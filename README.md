@@ -194,13 +194,9 @@ The full table (every rule that fired, custom and default, with MITRE IDs and al
 
 | | |
 |---|---|
-| Lab running | ![VirtualBox](docs/screenshots/01-virtualbox.png) |
 | Agent active | ![Agent active](docs/screenshots/02-agent-active.png) |
-| Sysmon events received | ![Sysmon events](docs/screenshots/03-sysmon-events.png) |
 | Custom alerts (`rule.groups: lab_detections`) | ![Custom alerts](docs/screenshots/04-custom-alerts.png) |
 | MITRE ATT&CK view | ![MITRE](docs/screenshots/05-mitre-view.png) |
-| Coverage layer (ATT&CK Navigator) | ![Navigator](docs/screenshots/06-attack-navigator.png) |
-| CI passing | ![CI](docs/screenshots/07-ci-green.png) |
 
 ### Coverage before and after the custom rules
 
