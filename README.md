@@ -15,6 +15,7 @@ This project turns a Windows 11 machine into a monitored endpoint. **Sysmon** re
 | Unit tests | 19 sample events (14 positive, 5 negative), run in CI |
 | Portability | 10 Sigma rules, converted to Splunk SPL in CI |
 | Lab footprint | 1 VM only (6 GB RAM). The Windows host is the endpoint. |
+| **Live test (1 Dec 2026)** | **11 / 11 custom rules fired.** 6 of the 9 attack tests raised no new default alert, only custom ones |
 
 ---
 
@@ -41,7 +42,7 @@ flowchart LR
     SEC["Security log<br/>4625, 4720, 4732, 4726"] --> AG
   end
   subgraph VM["VirtualBox VM: Wazuh 4.14.8 OVA"]
-    MGR["wazuh-manager<br/>+ sysmon_lab_rules.xml"] --> IDX["wazuh-indexer"] --> DSB["wazuh-dashboard<br/>https://192.168.56.10"]
+    MGR["wazuh-manager<br/>+ sysmon_lab_rules.xml"] --> IDX["wazuh-indexer"] --> DSB["wazuh-dashboard<br/>https://192.168.56.13"]
   end
   AG -->|"TCP 1514 / 1515<br/>host-only 192.168.56.0/24"| MGR
   GH["GitHub Actions<br/>detection-ci"] -.->|"tests every rule change"| MGR
@@ -51,11 +52,11 @@ flowchart LR
 
 | Component | Where | CPU | RAM | Why |
 |---|---|---|---|---|
-| Wazuh 4.14.8 OVA (manager + indexer + dashboard) | VirtualBox VM, host-only network | 4 vCPU | 6 GB | Indexer and dashboard need memory to stay responsive |
+| Wazuh 4.14.8 OVA (manager + indexer + dashboard) | VirtualBox VM, host-only network | 2 vCPU | 6 GB | Indexer and dashboard need memory to stay responsive |
 | Sysmon + Wazuh agent | Windows 11 host | < 1% | ~60 MB | The host is the endpoint, so no Windows VM is needed |
 | Kali / Ubuntu VMs | Powered off | 0 | 0 | Not needed: attacks are simulated locally and safely |
 
-The whole lab fits in about 7 GB of RAM, so the host keeps about 17 GB free.
+The whole lab adds about 6 GB of RAM (the Wazuh VM), which fits in the 16 GB that were free on the laptop. Kali and Ubuntu stayed off.
 
 ---
 
@@ -91,23 +92,23 @@ The whole lab fits in about 7 GB of RAM, so the host keeps about 17 GB free.
 ## 4. Setup (about 20 minutes)
 
 ### 4.1 Wazuh VM (VirtualBox)
-1. Import `wazuh-4.14.8.ova`. In **Settings**: System, Base Memory **6144 MB**, Processors **4**. Network, Adapter 1: **Host-only Adapter** (192.168.56.0/24).
-2. Start the VM, log in (`wazuh-user` / `wazuh`), and check its IP with `ip a` (this lab uses `192.168.56.10`).
-3. Open `https://192.168.56.10` from Windows and log in to the dashboard.
+1. Import `wazuh-4.14.8.ova`. In **Settings**: System, Base Memory **6144 MB**, Processors **2**. Network, Adapter 1: **Host-only Adapter** (192.168.56.0/24).
+2. Start the VM, log in (`wazuh-user` / `wazuh`), and check its IP with `ip a` (this lab uses `192.168.56.13`).
+3. Open `https://192.168.56.13` from Windows and log in to the dashboard.
 
 ### 4.2 Windows endpoint (PowerShell as Administrator, in the repository folder)
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 Get-ChildItem -Recurse | Unblock-File
-.\scripts\01-setup-endpoint.ps1 -ManagerIP 192.168.56.10
+.\scripts\01-setup-endpoint.ps1 -ManagerIP 192.168.56.13
 ```
 The script checks that TCP 1514/1515 are reachable, installs **Sysmon** with `sysmon/sysmonconfig-lab.xml`, installs the **Wazuh agent 4.14.8** (same version as the manager) as `WIN-ENDPOINT-01`, adds the Sysmon channel to `ossec.conf`, enables the *Logon*, *User Account Management* and *Security Group Management* audit policies (by GUID, so it works on English or French Windows), and restarts the agent.
 
 ### 4.3 Custom rules on the Wazuh manager
 From Windows (the OpenSSH client is built in):
 ```powershell
-scp .\wazuh\rules\sysmon_lab_rules.xml .\scripts\manager\deploy-rules.sh .\scripts\manager\collect-results.py wazuh-user@192.168.56.10:/tmp/
-ssh wazuh-user@192.168.56.10
+scp .\wazuh\rules\sysmon_lab_rules.xml .\scripts\manager\deploy-rules.sh .\scripts\manager\collect-results.py wazuh-user@192.168.56.13:/tmp/
+ssh wazuh-user@192.168.56.13
 ```
 On the VM:
 ```bash
@@ -180,37 +181,58 @@ Every test is logged with a UTC timestamp in `results/simulation-log.csv`. `03-c
 
 ---
 
-## 8. Results
+## 8. Results (live test, 1 December 2026)
 
-Run after the simulation, on the Wazuh VM:
-```bash
-sudo python3 /tmp/collect-results.py --agent WIN-ENDPOINT-01 --minutes 60 --output /tmp/results.md
-```
-Then copy it into the repository: `scp wazuh-user@192.168.56.10:/tmp/results.md .\results\`
+The simulation ran from 22:45:46 to 22:46:50 UTC on `WIN-ENDPOINT-01`. The full alert table is in [results/results.md](results/results.md) and the test log is in [results/simulation-log.csv](results/simulation-log.csv).
 
-The full table (every rule that fired, custom and default, with MITRE IDs and alert counts) is in **[results/results.md](results/results.md)**.
+**11 / 11 custom rules fired: full coverage.**
+
+| Test | Technique | Custom rules that fired (UTC) | Default rules first seen during the test |
+|---|---|---|---|
+| T01 | T1059.001, T1027 | 100100 (22:45:47) | none |
+| T02 | T1059.001, T1105, T1071.001 | 100101 (22:45:51), 100110 to 104.20.23.154:443 (22:45:53) | none |
+| T03 | T1053.005 | 100102 (22:45:55) | none |
+| T04 | T1547.001 | 100103 (22:46:00) | none |
+| T05 | T1082, T1087.001, T1016, T1033 | 100104 x16, then the burst 100105 (22:46:05) | none (the default rule 92031 only flags single discovery commands at level 3) |
+| T06 | T1136.001, T1098 | 100106 x2, 100107 x2 (22:46:13) | 60109 user created, 60110 user changed, 60154 Administrators group changed, 60160, 60170, 60111 user deleted |
+| T07 | T1110.001 | none (by design) | 60122 logon failure x14, 60204 multiple logon failures (22:46:18-20) |
+| T08 | T1140, T1027 | 100108 x2 (22:46:45) | none |
+| T09 | T1562.001 | 100109 (22:46:48) | none |
+
+### What the results show
+
+- **The custom rules close real gaps.** Six tests (T01, T02, T03, T04, T08, T09) raised no new default rule during the test window. Encoded PowerShell, download cradles, scheduled tasks, Run keys, certutil and Sysmon tampering were detected only by this project's rules.
+- **Correlation turns noise into one alert.** The default ruleset flags single discovery commands at level 3. Rule 100105 turned 16 discovery events into one level-12 alert.
+- **Two layers agree on account abuse.** For T06, the default rules saw the Security events (4720, 4732, 4726) and the custom rules saw the command line that caused them, including the password typed in clear text.
+- **Brute force stays with the default rules.** 60122 and 60204 caught T07 as expected, so no custom rule was needed.
+
+### Alert volume (590 alerts in 60 minutes)
+
+| Source | Alerts | Share |
+|---|---|---|
+| Compliance scan (SCA, CIS Windows 11 benchmark: rules 19005-19009) | 483 | 81.9% |
+| Agent install and first scans (501, 503, 506, 92021, 92066, 92031, 92052, 92036) | 51 | 8.6% |
+| Custom rules during the attack | 29 | 4.9% |
+| Default rules during the attack (T06, T07) | 27 | 4.6% |
+
+Only about 1 alert in 10 was attack-related. In a real SOC, the compliance (SCA) results would go to a compliance dashboard, not to the analysts' alert queue. That is the next tuning step.
+
+**Bonus compliance finding:** Wazuh SCA scored this laptop **26%** on the *CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0* (rule 19005). It is a personal laptop that is not joined to a domain, so a low score is expected. The failed checks (password history, maximum password age, unneeded services) give a ready-made hardening list.
 
 ### Evidence
 
 | | |
 |---|---|
 | Agent active | ![Agent active](docs/screenshots/02-agent-active.png) |
+| Sysmon events received | ![Sysmon events](docs/screenshots/03-sysmon-events.png) |
 | Custom alerts (`rule.groups: lab_detections`) | ![Custom alerts](docs/screenshots/04-custom-alerts.png) |
 | MITRE ATT&CK view | ![MITRE](docs/screenshots/05-mitre-view.png) |
+| CI passing | ![CI](docs/screenshots/07-ci-green.png) |
 
-### Coverage before and after the custom rules
-
-| Technique | Default Wazuh ruleset | With this project |
-|---|---|---|
-| Encoded PowerShell, download cradle | partial (depends on built-in Sysmon rules) | detected (100100, 100101, 100110) |
-| Scheduled task / Run key persistence | partial | detected (100102, 100103) |
-| Discovery burst | single commands only, no correlation | detected as a burst (100105) |
-| Local admin account creation | Security events 4720 / 4732 | also detected at the command line, before the account is used (100106, 100107) |
-| Certutil LOLBin | partial | detected (100108) |
-| Sysmon tampering | not covered | detected (100109) |
-| Brute force (4625) | detected | detected (default rules kept) |
-
-The exact default rules that fired in this lab are listed in `results/results.md`, under type `default`.
+To regenerate the results table on the Wazuh VM:
+```bash
+sudo python3 /tmp/collect-results.py --agent WIN-ENDPOINT-01 --minutes 60 --output /tmp/results.md
+```
 
 ---
 
@@ -253,12 +275,12 @@ The exact default rules that fired in this lab are listed in `results/results.md
 ```powershell
 # Windows, PowerShell as Administrator
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-.\scripts\01-setup-endpoint.ps1 -ManagerIP 192.168.56.10
-scp .\wazuh\rules\sysmon_lab_rules.xml .\scripts\manager\* wazuh-user@192.168.56.10:/tmp/
-ssh -t wazuh-user@192.168.56.10 "cd /tmp && sudo bash deploy-rules.sh /tmp/sysmon_lab_rules.xml"
+.\scripts\01-setup-endpoint.ps1 -ManagerIP 192.168.56.13
+scp .\wazuh\rules\sysmon_lab_rules.xml .\scripts\manager\* wazuh-user@192.168.56.13:/tmp/
+ssh -t wazuh-user@192.168.56.13 "cd /tmp && sudo bash deploy-rules.sh /tmp/sysmon_lab_rules.xml"
 .\scripts\02-simulate-attacks.ps1
-ssh -t wazuh-user@192.168.56.10 "sudo python3 /tmp/collect-results.py --agent WIN-ENDPOINT-01 --output /tmp/results.md"
-scp wazuh-user@192.168.56.10:/tmp/results.md .\results\
+ssh -t wazuh-user@192.168.56.13 "sudo python3 /tmp/collect-results.py --agent WIN-ENDPOINT-01 --output /tmp/results.md"
+scp wazuh-user@192.168.56.13:/tmp/results.md .\results\
 .\scripts\03-cleanup.ps1            # add -Uninstall to remove Sysmon and the agent
 python tests\test_rules.py          # detection-as-code tests
 ```
