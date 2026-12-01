@@ -255,6 +255,7 @@ sudo python3 /tmp/collect-results.py --agent WIN-ENDPOINT-01 --minutes 60 --outp
 | 100101 / 100110 | Admin scripts downloading installers | Allow-list known domains or signed parent processes |
 | 100102 | Installers creating update tasks | Exclude known task names |
 | 100103 | Software adding itself to startup | Exclude signed vendor paths |
+| 100104 | **Seen in the live test:** `net use \\127.0.0.1\IPC$` (test T07, a logon attempt) matched the discovery building block, because the rule accepts any `net.exe` command | Exclude ` use ` from 100104. Impact here was low: 100104 is level 3 and only feeds the burst rule |
 | 100105 | An admin troubleshooting a machine | Raise the threshold or exclude admin workstations |
 | 100106 / 100107 | IT onboarding | Correlate with the ticketing system or the onboarding account |
 | 100109 | Planned Sysmon updates | Expected during change windows only |
